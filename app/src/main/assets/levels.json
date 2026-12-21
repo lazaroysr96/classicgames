@@ -1,0 +1,457 @@
+{
+  "version": 1,
+  "_ayuda": {
+    "colors": "numero de colores 3..6 (red, green, blue, yellow, purple, orange)",
+    "moves": "movimientos disponibles",
+    "stars": "[puntaje para 1 estrella, 2 estrellas, 3 estrellas]",
+    "layout": "una cadena por fila: . normal  # hueco  j gelatina  J gelatina doble  r roca  R roca doble",
+    "objectives": "score | collect(color,target) | special(kind: row,col,line,bomb,color,any; mode: create|use) | jelly | rock",
+    "initial_specials": "especiales ya puestos al empezar: {x,y,kind}",
+    "seed": "opcional: mismo numero = mismo tablero inicial"
+  },
+  "levels": [
+    {
+      "id": 1,
+      "name": "Primeros pasos",
+      "cols": 7, "rows": 7, "colors": 4, "moves": 20,
+      "stars": [800, 1400, 2200],
+      "objectives": [
+        { "type": "score", "target": 800 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Rojo y amarillo",
+      "cols": 8, "rows": 8, "colors": 5, "moves": 22,
+      "stars": [1200, 2000, 3000],
+      "objectives": [
+        { "type": "collect", "color": "red", "target": 20 },
+        { "type": "collect", "color": "yellow", "target": 20 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Cuatro en linea",
+      "cols": 8, "rows": 8, "colors": 5, "moves": 22,
+      "stars": [1200, 2000, 3000],
+      "objectives": [
+        { "type": "special", "kind": "line", "mode": "create", "target": 3 },
+        { "type": "score", "target": 1200 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Bombas",
+      "cols": 8, "rows": 8, "colors": 5, "moves": 24,
+      "stars": [1500, 2600, 3800],
+      "objectives": [
+        { "type": "special", "kind": "bomb", "mode": "create", "target": 2 },
+        { "type": "collect", "color": "blue", "target": 15 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Gelatina",
+      "cols": 8, "rows": 8, "colors": 5, "moves": 25,
+      "stars": [1800, 3000, 4200],
+      "layout": [
+        "........",
+        "........",
+        "..jjjj..",
+        ".jjjjjj.",
+        ".jjjjjj.",
+        "..jjjj..",
+        "........",
+        "........"
+      ],
+      "objectives": [
+        { "type": "jelly" }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Rocas",
+      "cols": 8, "rows": 8, "colors": 5, "moves": 26,
+      "stars": [1800, 3000, 4200],
+      "layout": [
+        "........",
+        "........",
+        "..r..r..",
+        "........",
+        "........",
+        "..r..r..",
+        "........",
+        "........"
+      ],
+      "objectives": [
+        { "type": "rock" },
+        { "type": "score", "target": 1500 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Combo especial",
+      "cols": 8, "rows": 8, "colors": 5, "moves": 12,
+      "seed": 7,
+      "stars": [2500, 4000, 6000],
+      "initial_specials": [
+        { "x": 3, "y": 4, "kind": "bomb" },
+        { "x": 4, "y": 4, "kind": "bomb" },
+        { "x": 3, "y": 6, "kind": "color" },
+        { "x": 4, "y": 2, "kind": "row" }
+      ],
+      "objectives": [
+        { "type": "special", "kind": "any", "mode": "use", "target": 4 },
+        { "type": "score", "target": 2500 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Diamante",
+      "cols": 9, "rows": 9, "colors": 5, "moves": 28,
+      "stars": [2500, 4000, 5500],
+      "layout": [
+        "###...###",
+        "##.....##",
+        "#.......#",
+        "...jjj...",
+        "..jjjjj..",
+        "...jjj...",
+        "#.......#",
+        "##.....##",
+        "###...###"
+      ],
+      "objectives": [
+        { "type": "jelly" },
+        { "type": "collect", "color": "green", "target": 20 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Fortaleza",
+      "cols": 8, "rows": 9, "colors": 5, "moves": 30,
+      "stars": [3000, 4500, 6000],
+      "layout": [
+        "........",
+        "..R..R..",
+        "........",
+        ".jjjjjj.",
+        ".jJJJJj.",
+        ".jjjjjj.",
+        "........",
+        "..R..R..",
+        "........"
+      ],
+      "objectives": [
+        { "type": "rock" },
+        { "type": "jelly" },
+        { "type": "score", "target": 3000 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Gran final",
+      "cols": 8, "rows": 8, "colors": 6, "moves": 30,
+      "stars": [4000, 6500, 9000],
+      "layout": [
+        "#......#",
+        "........",
+        "..j..j..",
+        "...rr...",
+        "...rr...",
+        "..j..j..",
+        "........",
+        "#......#"
+      ],
+      "objectives": [
+        { "type": "collect", "color": "purple", "target": 25 },
+        { "type": "collect", "color": "orange", "target": 25 },
+        { "type": "special", "kind": "color", "mode": "create", "target": 1 },
+        { "type": "jelly" }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Gelatina de rocas",
+      "cols": 8, "rows": 8, "colors": 4, "moves": 22,
+      "stars": [1800, 3000, 4200],
+      "layout": [
+        "jjjjjjjj",
+        "RRRRRRRR",
+        "RRjjjjRR",
+        "rjjjjjjr",
+        "rjjjjjjr",
+        "jjjjjjjj",
+        "RRRRRRRR",
+        "jjjjjjjj"
+      ],
+      "objectives": [
+        { "type": "jelly" },
+        { "type": "rock" }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Rocas, muchas rocas",
+      "cols": 8, "rows": 8, "colors": 6, "moves": 42,
+      "stars": [1800, 3000, 4200],
+      "layout": [
+        "RRRRRRRR",
+        "RRRRRRRR",
+        "RRjjjjRR",
+        "rjjrrjjr",
+        "rjjRRjjr",
+        "RRjjjjRR",
+        "RRRRRRRR",
+        "RRRRRRRR"
+      ],
+      "objectives": [
+        { "type": "jelly" },
+        { "type": "rock" }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Corredor de bombas",
+      "cols": 8,
+      "rows": 8,
+      "colors": 5,
+      "moves": 26,
+      "seed": 13,
+      "stars": [2500, 4000, 5500],
+      "layout": [
+        "........",
+        "..jjjj..",
+        ".jrrjjj.",
+        ".jrrjjj.",
+        ".jjjjjj.",
+        "..r..r..",
+        "........",
+        "........"
+      ],
+      "initial_specials": [
+        { "x": 3, "y": 3, "kind": "bomb" },
+        { "x": 4, "y": 4, "kind": "row" }
+      ],
+      "objectives": [
+        { "type": "jelly" },
+        { "type": "rock" },
+        { "type": "collect", "color": "blue", "target": 20 },
+        { "type": "score", "target": 2500 }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Muralla doble",
+      "cols": 9,
+      "rows": 9,
+      "colors": 6,
+      "moves": 27,
+      "seed": 14,
+      "stars": [3000, 5000, 7000],
+      "layout": [
+        ".........",
+        "..R...R..",
+        ".........",
+        ".jjjjjjj.",
+        ".jJjJjJj.",
+        ".jjjjjjj.",
+        ".........",
+        "..R...R..",
+        "........."
+      ],
+      "objectives": [
+        { "type": "rock" },
+        { "type": "jelly" },
+        { "type": "score", "target": 3000 }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Lluvia de especiales",
+      "cols": 8,
+      "rows": 8,
+      "colors": 6,
+      "moves": 24,
+      "seed": 15,
+      "stars": [3500, 5500, 7500],
+      "layout": [
+        "........",
+        ".jjjjjj.",
+        ".jrrrjj.",
+        ".jrrrjj.",
+        ".jrrrjj.",
+        ".jjjjjj.",
+        "..r..r..",
+        "........"
+      ],
+      "initial_specials": [
+        { "x": 2, "y": 1, "kind": "bomb" },
+        { "x": 5, "y": 6, "kind": "bomb" },
+        { "x": 3, "y": 4, "kind": "color" },
+        { "x": 4, "y": 2, "kind": "row" },
+        { "x": 3, "y": 6, "kind": "column" }
+      ],
+      "objectives": [
+        { "type": "special", "kind": "any", "mode": "use", "target": 5 },
+        { "type": "jelly" },
+        { "type": "rock" },
+        { "type": "score", "target": 3500 }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "El laberinto",
+      "cols": 9,
+      "rows": 9,
+      "colors": 6,
+      "moves": 25,
+      "seed": 16,
+      "stars": [3500, 5500, 8000],
+      "layout": [
+        "###...###",
+        "##jjj..##",
+        "#j..j..j#",
+        "...rrr...",
+        "..jrrrj..",
+        "...rrr...",
+        "#j..j..j#",
+        "##..jjj##",
+        "###...###"
+      ],
+      "objectives": [
+        { "type": "jelly" },
+        { "type": "rock" },
+        { "type": "collect", "color": "purple", "target": 25 },
+        { "type": "score", "target": 3500 }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Corazón blindado",
+      "cols": 8,
+      "rows": 8,
+      "colors": 6,
+      "moves": 28,
+      "seed": 17,
+      "stars": [4000, 6500, 9000],
+      "layout": [
+        "........",
+        "..rrrr..",
+        ".rjjjjr.",
+        ".rJjjJr.",
+        ".rJjjJr.",
+        ".rjjjjr.",
+        "..rrrr..",
+        "........"
+      ],
+      "objectives": [
+        { "type": "rock" },
+        { "type": "jelly" },
+        { "type": "special", "kind": "line", "mode": "create", "target": 4 },
+        { "type": "score", "target": 4000 }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Caos cromático",
+      "cols": 9,
+      "rows": 9,
+      "colors": 6,
+      "moves": 26,
+      "seed": 18,
+      "stars": [4500, 7000, 10000],
+      "layout": [
+        ".........",
+        ".jjjjjjj.",
+        ".jrrrjjj.",
+        ".jrrrjjj.",
+        ".jjjjjjj.",
+        ".jjjrrrj.",
+        ".jjjrrrj.",
+        ".jjjjjjj.",
+        "........."
+      ],
+      "initial_specials": [
+        { "x": 4, "y": 4, "kind": "bomb" },
+        { "x": 2, "y": 6, "kind": "color" }
+      ],
+      "objectives": [
+        { "type": "collect", "color": "purple", "target": 30 },
+        { "type": "collect", "color": "orange", "target": 30 },
+        { "type": "special", "kind": "color", "mode": "create", "target": 1 },
+        { "type": "jelly" },
+        { "type": "rock" }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "La última defensa",
+      "cols": 10,
+      "rows": 10,
+      "colors": 6,
+      "moves": 30,
+      "seed": 19,
+      "stars": [5000, 8000, 12000],
+      "layout": [
+        "..........",
+        ".RR....RR.",
+        ".RR....RR.",
+        "..jjjjjj..",
+        ".jjrrrrjj.",
+        ".jjrrrrjj.",
+        "..jjjjjj..",
+        ".RR....RR.",
+        ".RR....RR.",
+        ".........."
+      ],
+      "initial_specials": [
+        { "x": 4, "y": 4, "kind": "bomb" },
+        { "x": 5, "y": 5, "kind": "bomb" },
+        { "x": 3, "y": 2, "kind": "column" }
+      ],
+      "objectives": [
+        { "type": "jelly" },
+        { "type": "rock" },
+        { "type": "collect", "color": "green", "target": 30 },
+        { "type": "collect", "color": "orange", "target": 30 },
+        { "type": "score", "target": 5000 }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "El infierno",
+      "cols": 9,
+      "rows": 9,
+      "colors": 6,
+      "moves": 26,
+      "seed": 20,
+      "stars": [6000, 9500, 14000],
+      "layout": [
+        "RRR...RRR",
+        "Rjjj.jjjR",
+        "RjRR.RRjR",
+        ".jRjjjRj.",
+        ".jjRRRjj.",
+        ".jRjjjRj.",
+        "RjRR.RRjR",
+        "Rjjj.jjjR",
+        "RRR...RRR"
+      ],
+      "initial_specials": [
+        { "x": 4, "y": 4, "kind": "bomb" },
+        { "x": 2, "y": 3, "kind": "color" },
+        { "x": 6, "y": 5, "kind": "bomb" },
+        { "x": 4, "y": 1, "kind": "row" }
+      ],
+      "objectives": [
+        { "type": "collect", "color": "purple", "target": 30 },
+        { "type": "collect", "color": "orange", "target": 30 },
+        { "type": "special", "kind": "bomb", "mode": "create", "target": 3 },
+        { "type": "jelly" },
+        { "type": "rock" },
+        { "type": "score", "target": 6000 }
+      ]
+    }
+  ]
+}

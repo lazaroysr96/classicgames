@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:gravity="center"
+	android:orientation="vertical"
+	android:id="@+id/mainLinearLayout1">
+
+	<TextView
+		android:text="Juegos Clásicos"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="?android:attr/textAppearanceLarge"
+		android:layout_marginBottom="50dp"
+		android:textColor="#FFFFFF"
+		android:id="@+id/mainTextView1"
+		android:textSize="32sp"/>
+
+	<ScrollView
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center"
+			android:orientation="vertical">
+
+			<Button
+				android:layout_width="250dp"
+				android:layout_height="wrap_content"
+				android:text="Tetris"
+				android:layout_margin="10dp"
+				android:id="@+id/mainButton1"
+				android:typeface="sans"
+				android:textColor="#FFFFFF"
+				android:textStyle="bold"
+				android:textSize="20sp"/>
+
+			<Button
+				android:layout_width="250dp"
+				android:layout_height="wrap_content"
+				android:text="Block Blast"
+				android:layout_margin="10dp"
+				android:id="@+id/mainButton2"
+				android:textSize="20sp"/>
+
+			<Button
+				android:layout_width="250dp"
+				android:layout_height="wrap_content"
+				android:text="Gemas"
+				android:layout_margin="10dp"
+				android:id="@+id/mainButton3"
+				android:textSize="20sp"/>
+
+			<Button
+				android:layout_width="250dp"
+				android:layout_height="wrap_content"
+				android:text="Snake"
+				android:layout_margin="10dp"
+				android:id="@+id/mainButton4"
+				android:textSize="20sp"/>
+
+			<Button
+				android:layout_width="250dp"
+				android:layout_height="wrap_content"
+				android:text="Pixel Dungeon"
+				android:layout_margin="10dp"
+				android:id="@+id/mainButton5"
+				android:textSize="20sp"/>
+
+		</LinearLayout>
+
+	</ScrollView>
+
+</LinearLayout>
+
