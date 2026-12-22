@@ -1,0 +1,155 @@
+name: Release interno firmado (Classic Games)
+
+# Compila la variante Release, firma el APK y lo publica como PRE-RELEASE
+# en este mismo repositorio.
+# Se ejecuta manualmente desde Actions.
+# La etiqueta utiliza el formato internal-<n>.
+# Si se repite una ejecución con la misma etiqueta, sustituye el Release.
+#
+# Requiere los secrets:
+# KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
+
+on:
+  workflow_dispatch:
+    inputs:
+      notas:
+        description: "Nota breve de lo que se va a probar (opcional)"
+        required: false
+        default: ""
+
+concurrency:
+  group: release-classicgames-interno
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-interno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Aceptar licencias y completar SDK
+        run: |
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Restaurar keystore desde el secret
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          set -e
+          echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
+          test -s app/release.keystore
+
+      - name: Compilar APK Release firmado
+        env:
+          KEYSTORE_FILE: release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Preparar APK y datos del release
+        id: prep
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -e
+
+          APK_SRC="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK_SRC"
+
+          SHORT_SHA="${GITHUB_SHA::7}"
+          TAG="internal-${RUN_NUMBER}"
+          NAME="ClassicGames-${TAG}-${SHORT_SHA}-signed.apk"
+
+          mkdir -p artifacts
+          cp "$APK_SRC" "artifacts/$NAME"
+
+          SHA256=$(sha256sum "artifacts/$NAME" | cut -d' ' -f1)
+          SIZE=$(du -h "artifacts/$NAME" | cut -f1)
+
+          {
+            echo "tag=$TAG"
+            echo "name=$NAME"
+            echo "sha256=$SHA256"
+            echo "size=$SIZE"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publicar pre-release interno
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.prep.outputs.tag }}
+          NAME: ${{ steps.prep.outputs.name }}
+          SHA256: ${{ steps.prep.outputs.sha256 }}
+          SIZE: ${{ steps.prep.outputs.size }}
+          NOTAS: ${{ inputs.notas }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -e
+
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+
+          {
+            echo "Build interno de prueba (Classic Games, APK firmado)."
+            echo
+            echo "- Rama: $REF_NAME"
+            echo "- Commit: ${GITHUB_SHA::7} - $COMMIT_MSG"
+            echo "- Tamaño: $SIZE"
+            echo "- SHA-256: $SHA256"
+
+            if [ -n "$NOTAS" ]; then
+              echo
+              echo "Notas: $NOTAS"
+            fi
+          } > notes.md
+
+          TITLE="Classic Games interno #${TAG#internal-} ($REF_NAME)"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "El Release $TAG ya existe. Sustituyendo versión anterior..."
+            gh release delete "$TAG" --cleanup-tag --yes
+          fi
+
+          gh release create "$TAG" "artifacts/$NAME" \
+            --target "$GITHUB_SHA" \
+            --title "$TITLE" \
+            --notes-file notes.md \
+            --prerelease \
+            --latest=false
+
+      - name: Resumen
+        env:
+          TAG: ${{ steps.prep.outputs.tag }}
+          NAME: ${{ steps.prep.outputs.name }}
+          SIZE: ${{ steps.prep.outputs.size }}
+          SHA256: ${{ steps.prep.outputs.sha256 }}
+        run: |
+          {
+            echo "### APK Release firmado listo"
+            echo
+            echo "- Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+            echo "- Archivo: ${NAME} (${SIZE})"
+            echo "- SHA-256: ${SHA256}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Borrar keystore del runner
+        if: always()
+        run: rm -f app/release.keystore
