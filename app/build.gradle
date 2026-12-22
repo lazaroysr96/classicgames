@@ -1,11 +1,11 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace 'cu.lazaroysr96.gci'
+    namespace 'cu.lazaroysr96.classicgames'
     compileSdk 34
 
     defaultConfig {
-        applicationId "cu.lazaroysr96.gci"
+        applicationId "cu.lazaroysr96.classicgames"
         minSdk 24
         targetSdk 34
         versionCode 1
