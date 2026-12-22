@@ -28,6 +28,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - name: Install legacy Android SDK packages
         run: sdkmanager "platforms;android-21" "build-tools;21.1.0" "platform-tools"
