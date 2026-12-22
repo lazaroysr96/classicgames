@@ -19,19 +19,26 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up Java 8
+      # Android's current sdkmanager requires JDK 17+.
+      - name: Set up Java 17 for Android SDK tools
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Install legacy Android SDK packages
-        run: |
-          sdkmanager "platforms;android-21" "build-tools;21.1.0" "platform-tools"
-          yes | sdkmanager --licenses
+        run: sdkmanager "platforms;android-21" "build-tools;21.1.0" "platform-tools"
+
+      # This project uses the old Android Gradle Plugin / Gradle 2.14.1,
+      # which must run on Java 8 rather than the JDK used by sdkmanager.
+      - name: Set up Java 8 for legacy Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v3
@@ -42,10 +49,16 @@ jobs:
       - name: Build APK
         run: gradle --no-daemon clean assembleRelease
 
-      - name: Rename APK for release
+      - name: Locate and rename APK for release
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/app-release.apk "release/ClassicGames-${GITHUB_REF_NAME}.apk"
+          APK_PATH=$(find app/build/outputs/apk -type f -name '*release*.apk' -print -quit)
+          if [ -z "$APK_PATH" ]; then
+            echo "No release APK was produced. Contents of APK output directory:"
+            find app/build/outputs/apk -type f -print || true
+            exit 1
+          fi
+          cp "$APK_PATH" "release/ClassicGames-${GITHUB_REF_NAME}.apk"
 
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
