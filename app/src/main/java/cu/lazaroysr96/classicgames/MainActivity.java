@@ -25,6 +25,14 @@ public class MainActivity extends Activity
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
+
+        java.io.File crashReport = new java.io.File(getFilesDir(), "last_crash.txt");
+        if (crashReport.exists() && crashReport.length() > 0) {
+            startActivity(new Intent(MainActivity.this, ErrorActivity.class));
+            finish();
+            return;
+        }
+
         setContentView(R.layout.main);
 
 		//mp = MediaPlayer.create(this,R.raw.game_bg_menu);
