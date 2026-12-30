@@ -22,6 +22,7 @@ public final class BlockBlastStore {
     private static final String KEY_BEST = "best_score";
     private static final String KEY_COINS = "coins";
     private static final String KEY_STARTER = "starter_granted";
+    private static final String KEY_SAVED_GAME = "saved_game";
     private static final String KEY_ITEM_PREFIX = "item_";
 
     private final SharedPreferences prefs;
@@ -44,6 +45,22 @@ public final class BlockBlastStore {
             return true;
         }
         return false;
+    }
+
+    // ------------------------------------------------------------------ partida en curso
+
+    /** Guarda la partida en curso (cadena opaca que genera y lee BlockBlastView). */
+    public synchronized void saveGame(String data) {
+        prefs.edit().putString(KEY_SAVED_GAME, data).apply();
+    }
+
+    /** @return la partida guardada o null si no hay ninguna. */
+    public synchronized String loadSavedGame() {
+        return prefs.getString(KEY_SAVED_GAME, null);
+    }
+
+    public synchronized void clearSavedGame() {
+        prefs.edit().remove(KEY_SAVED_GAME).apply();
     }
 
     // ------------------------------------------------------------------ monedas

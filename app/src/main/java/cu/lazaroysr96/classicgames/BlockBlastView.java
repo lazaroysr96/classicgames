@@ -361,6 +361,7 @@ public class BlockBlastView extends SurfaceView implements Runnable, SurfaceHold
             syncStore();
             bestAtStart = store.getBestScore();
             generateNewDockPieces();
+            saveProgress();
         }
         if (listener != null) {
             listener.onGameStart();
@@ -369,12 +370,80 @@ public class BlockBlastView extends SurfaceView implements Runnable, SurfaceHold
         startLoop();
     }
 
+    /**
+     * Punto de entrada recomendado desde la Activity: continúa la partida guardada si existe
+     * (aunque el proceso haya muerto) y, si no, empieza una nueva.
+     */
+    public void startOrRestoreGame() {
+        if (!restoreGame()) startGame();
+    }
+
+    /**
+     * Restaura la partida guardada.
+     * @return false si no había partida guardada o estaba corrupta (en ese caso se descarta).
+     */
+    public boolean restoreGame() {
+        String data = store.loadSavedGame();
+        if (data == null) return false;
+        stopThread();
+        boolean restored;
+        synchronized (lock) {
+            restored = applySavedGame(data);
+            if (restored) {
+                particles.clear();
+                floatTexts.clear();
+                bannerTitle = null;
+                cancelInteraction();
+                clearTarget();
+                armedItem = null;
+                shopOpen = false;
+                isGameOver = false;
+                isPlaying = true;
+                hasGame = true;
+                newRecord = false;
+                lastBonus = 0;
+                restartPending = false;
+                gameOverPending = false;
+                scoreDirty = true;
+                syncStore();
+                evaluateState();
+            } else {
+                store.clearSavedGame();
+            }
+        }
+        if (!restored) return false;
+        if (listener != null) listener.onGameStart();
+        dispatchEvents();
+        startLoop();
+        return true;
+    }
+
+    /** Para onBackPressed(): cierra la tienda o cancela el potenciador armado. @return true si lo consumió. */
+    public boolean handleBack() {
+        synchronized (lock) {
+            if (shopOpen) {
+                shopOpen = false;
+                return true;
+            }
+            if (armedItem != null) {
+                armedItem = null;
+                targeting = false;
+                clearTarget();
+                return true;
+            }
+            return false;
+        }
+    }
+
     /** Detiene el hilo de dibujo y guarda el récord. El estado de la partida se conserva. */
     public void pauseGame() {
         stopThread();
         synchronized (lock) {
             cancelInteraction();
-            if (hasGame) store.submitScore(score);
+            if (hasGame) {
+                store.submitScore(score);
+                saveProgress();
+            }
         }
     }
 
@@ -544,6 +613,7 @@ public class BlockBlastView extends SurfaceView implements Runnable, SurfaceHold
         }
         newRecord = score > bestAtStart && score > 0;
         store.submitScore(score);
+        store.clearSavedGame();   // una partida terminada no se restaura
         syncStore();
 
         playSound(300, 100, 500, 0.5);
@@ -609,6 +679,7 @@ public class BlockBlastView extends SurfaceView implements Runnable, SurfaceHold
 
         clearCompletedLines();
         evaluateState();
+        saveProgress();
     }
 
     private void spawnPlacementParticles(Piece piece, int row, int col) {
@@ -786,6 +857,7 @@ public class BlockBlastView extends SurfaceView implements Runnable, SurfaceHold
         playSound(500, 900, 140, 0.3);
         showBanner("¡PIEZAS NUEVAS!", "", BlockBlastItem.SHUFFLE.color);
         evaluateState();
+        saveProgress();
     }
 
     private void clearTarget() {
@@ -880,6 +952,121 @@ public class BlockBlastView extends SurfaceView implements Runnable, SurfaceHold
         clearTarget();
         syncStore();
         evaluateState();
+        saveProgress();
+    }
+
+    // ================================================================ guardado de la partida
+
+    private static final String SAVE_VERSION = "v1";
+
+    /** Guarda la partida en curso. Se llama tras cada jugada y al pausar (siempre con el lock tomado). */
+    private void saveProgress() {
+        if (!hasGame || !isPlaying || isGameOver) return;
+        store.saveGame(encodeGame());
+    }
+
+    /**
+     * Formato: v1;puntos;combo;sinLimpiar;mejorCombo;jugadas;monedasPartida;récordInicial;atascado;
+     *          tablero(100 enteros separados por coma);pieza0;pieza1;pieza2
+     * Pieza: "-" o filas:columnas:bits:color:disponible. La forma se guarda entera (no un índice),
+     * así que cambiar la lista de formas en el futuro no invalida las partidas guardadas.
+     */
+    private String encodeGame() {
+        StringBuilder sb = new StringBuilder(768);
+        sb.append(SAVE_VERSION).append(';')
+                .append(score).append(';')
+                .append(combo).append(';')
+                .append(movesSinceClear).append(';')
+                .append(bestCombo).append(';')
+                .append(moves).append(';')
+                .append(runCoins).append(';')
+                .append(bestAtStart).append(';')
+                .append(stuck ? 1 : 0).append(';');
+        for (int r = 0; r < ROWS; r++) {
+            for (int c = 0; c < COLS; c++) {
+                if (r != 0 || c != 0) sb.append(',');
+                sb.append(board[r][c]);
+            }
+        }
+        for (int i = 0; i < 3; i++) sb.append(';').append(encodePiece(dockPieces[i]));
+        return sb.toString();
+    }
+
+    private String encodePiece(Piece p) {
+        if (p == null) return "-";
+        StringBuilder sb = new StringBuilder();
+        sb.append(p.rows()).append(':').append(p.cols()).append(':');
+        for (int[] row : p.shape) {
+            for (int v : row) sb.append(v != 0 ? '1' : '0');
+        }
+        sb.append(':').append(p.color).append(':').append(p.available ? 1 : 0);
+        return sb.toString();
+    }
+
+    private Piece decodePiece(String s) {
+        if ("-".equals(s)) return null;
+        String[] f = s.split(":", -1);
+        if (f.length != 5) throw new IllegalArgumentException("pieza");
+        int rows = Integer.parseInt(f[0]);
+        int cols = Integer.parseInt(f[1]);
+        if (rows < 1 || rows > 5 || cols < 1 || cols > 5 || f[2].length() != rows * cols) {
+            throw new IllegalArgumentException("forma");
+        }
+        int[][] shape = new int[rows][cols];
+        int blocks = 0;
+        for (int i = 0; i < f[2].length(); i++) {
+            char ch = f[2].charAt(i);
+            if (ch != '0' && ch != '1') throw new IllegalArgumentException("bit");
+            if (ch == '1') {
+                shape[i / cols][i % cols] = 1;
+                blocks++;
+            }
+        }
+        if (blocks == 0) throw new IllegalArgumentException("pieza vacía");
+        Piece p = new Piece(shape, Integer.parseInt(f[3]));
+        p.available = "1".equals(f[4]);
+        return p;
+    }
+
+    /** Valida y aplica de golpe: si algo está mal no se toca el estado actual. */
+    private boolean applySavedGame(String data) {
+        try {
+            String[] f = data.split(";", -1);
+            if (f.length != 13 || !SAVE_VERSION.equals(f[0])) return false;
+
+            int sScore = Math.max(0, Integer.parseInt(f[1]));
+            int sCombo = Math.max(0, Integer.parseInt(f[2]));
+            int sSince = Math.max(0, Integer.parseInt(f[3]));
+            int sBestCombo = Math.max(0, Integer.parseInt(f[4]));
+            int sMoves = Math.max(0, Integer.parseInt(f[5]));
+            int sRunCoins = Math.max(0, Integer.parseInt(f[6]));
+            int sBestAtStart = Math.max(0, Integer.parseInt(f[7]));
+            boolean sStuck = "1".equals(f[8]);
+
+            String[] cells = f[9].split(",", -1);
+            if (cells.length != ROWS * COLS) return false;
+            int[][] sBoard = new int[ROWS][COLS];
+            for (int i = 0; i < cells.length; i++) {
+                sBoard[i / COLS][i % COLS] = Integer.parseInt(cells[i]);
+            }
+            Piece[] sDock = new Piece[3];
+            for (int i = 0; i < 3; i++) sDock[i] = decodePiece(f[10 + i]);
+
+            for (int r = 0; r < ROWS; r++) board[r] = sBoard[r];
+            for (int i = 0; i < 3; i++) dockPieces[i] = sDock[i];
+            score = sScore;
+            combo = sCombo;
+            movesSinceClear = sSince;
+            bestCombo = sBestCombo;
+            moves = sMoves;
+            runCoins = sRunCoins;
+            bestAtStart = sBestAtStart;
+            stuck = sStuck;
+            return true;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Partida guardada inválida; se descarta", e);
+            return false;
+        }
     }
 
     // ================================================================ tienda
@@ -1788,7 +1975,6 @@ public class BlockBlastView extends SurfaceView implements Runnable, SurfaceHold
         drawCoin(canvas, sx + coinR, baseY - size * 0.33f, coinR);
         drawLabel(canvas, earned, sx + coinR * 2 + 10, baseY, size, 0xffffe58a, Paint.Align.LEFT, 0);
 
-        tmpRect.set(restartRect);
         paint.setColor(0xff20c8e8);
         canvas.drawRoundRect(restartRect, 14, 14, paint);
         paint.setStyle(Paint.Style.STROKE);

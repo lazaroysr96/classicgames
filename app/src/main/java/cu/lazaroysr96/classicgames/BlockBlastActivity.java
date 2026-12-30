@@ -1,83 +1,45 @@
 package cu.lazaroysr96.classicgames;
 
 import android.app.Activity;
-import android.graphics.Color;
 import android.os.Bundle;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.view.*;
 
-public class BlockBlastActivity extends Activity implements TetrisListener {
+/**
+ * Solo aloja BlockBlastView: el HUD, la tienda y el fin de partida se dibujan dentro de la vista.
+ * La partida en curso se guarda sola (tras cada jugada y en onPause) y se restaura al volver,
+ * incluso si el sistema mató el proceso.
+ */
+public class BlockBlastActivity extends Activity {
 
-    private BlockBlastView tetrisView;
-    private TextView tvScore;
+    private BlockBlastView gameView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-		if(getActionBar()!=null){
-			getActionBar().hide();
-		}
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setBackgroundColor(Color.BLACK);
-
-        tvScore = new TextView(this);
-        tvScore.setText("Puntuación: 0");
-        tvScore.setTextSize(22);
-        tvScore.setTextColor(Color.WHITE);
-        tvScore.setPadding(30, 30, 30, 10);
-
-		tvScore.setVisibility(View.GONE);
-        tetrisView = new BlockBlastView(this);
-        tetrisView.setTetrisListener(this);
-
-        layout.addView(tvScore);
-        layout.addView(tetrisView, new LinearLayout.LayoutParams(
-						   LinearLayout.LayoutParams.MATCH_PARENT,
-						   LinearLayout.LayoutParams.MATCH_PARENT,
-						   1.0f
-					   ));
-
-					   
-        setContentView(layout);
-		tetrisView.startGame();
+        if (getActionBar() != null) {
+            getActionBar().hide();
+        }
+        gameView = new BlockBlastView(this);
+        setContentView(gameView);
+        gameView.startOrRestoreGame();
     }
 
     @Override
-    public void onScoreChanged(final int score) {
-        runOnUiThread(new Runnable() {
-				@Override
-				public void run() {
-					tvScore.setText("Puntuación: " + score);
-				}
-			});
-    }
-
-    @Override
-    public void onGameOver(final int finalScore) {
-        runOnUiThread(new Runnable() {
-				@Override
-				public void run() {
-					tvScore.setText("Game Over! Puntuación final: " + finalScore);
-				}
-			});
-    }
-
-    @Override
-    public void onGameStart() {
-        runOnUiThread(new Runnable() {
-				@Override
-				public void run() {
-					tvScore.setText("Puntuación: 0");
-				}
-			});
+    protected void onResume() {
+        super.onResume();
+        // Necesario: si la Activity solo se pausó (la superficie no se destruyó),
+        // el hilo de dibujo seguiría detenido.
+        gameView.resumeGame();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        tetrisView.pauseGame();
+        gameView.pauseGame();
+    }
+
+    @Override
+    public void onBackPressed() {
+        // Atrás cierra la tienda o cancela el potenciador armado antes de salir.
+        if (!gameView.handleBack()) super.onBackPressed();
     }
 }
