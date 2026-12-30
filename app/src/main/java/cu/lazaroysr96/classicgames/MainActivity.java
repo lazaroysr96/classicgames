@@ -12,7 +12,9 @@ public class MainActivity extends Activity
         BlockBlastActivity.class,
         JewelGameActivity.class,
         SnakeActivity.class,
-        PixelDungeonActivity.class
+        PixelDungeonActivity.class,
+        ConectarActivity.class,
+        MemoriaActivity.class
     };
 
     @Override
@@ -25,11 +27,12 @@ public class MainActivity extends Activity
 
         MenuView menu = new MenuView(this);
         menu.setOnGameListener(new MenuView.OnGameListener() {
-            @Override
-            public void onGame(int index) {
-                startActivity(new Intent(MainActivity.this, JUEGOS[index]));
-            }
-        });
+				@Override
+				public void onGame(int index) {
+					startActivity(new Intent(MainActivity.this, JUEGOS[index]));
+				}
+			});
         setContentView(menu);
     }
 }
+
