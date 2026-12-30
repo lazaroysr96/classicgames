@@ -9,11 +9,13 @@ public class MenuView extends View
 {
     public interface OnGameListener { void onGame(int index); }
 
-    private static final String[] NOMBRES = {"Tetris", "Block Blast", "Gemas", "Snake", "Pixel Dungeon"};
+    private static final String[] NOMBRES = {"Tetris", "Block Blast", "Gemas", "Snake", "Pixel Dungeon",
+        "Conectar", "Reto Mental"};
     private static final String[] TEXTOS = {"Encaja y limpia líneas", "Llena filas y columnas",
-        "Combina tres o más", "Come y no te choques", "Explora la mazmorra"};
-    private static final int[] COLOR_A = {0xffff6b8b, 0xff3d8bfd, 0xff9b5de5, 0xff2fbf71, 0xffe09f3e};
-    private static final int[] COLOR_B = {0xffff8e53, 0xff22c1e6, 0xffe056a0, 0xff1c9c8c, 0xffc8553d};
+        "Combina tres o más", "Come y no te choques", "Explora la mazmorra",
+        "Une puntos del mismo color", "Pon a prueba tu memoria"};
+    private static final int[] COLOR_A = {0xffff6b8b, 0xff3d8bfd, 0xff9b5de5, 0xff2fbf71, 0xffe09f3e, 0xff5e60ce, 0xffd6457a};
+    private static final int[] COLOR_B = {0xffff8e53, 0xff22c1e6, 0xffe056a0, 0xff1c9c8c, 0xffc8553d, 0xff4895ef, 0xff7b4bd1};
 
     // Iconos 5x5: cada '#' es un bloque
     private static final String[][] ICONOS = {
@@ -21,7 +23,9 @@ public class MenuView extends View
         {"##...", "##...", "..###", "#.###", "#.###"},
         {"..#..", ".###.", "#####", ".###.", "..#.."},
         {"####.", "#....", "####.", "...#.", "####."},
-        {"....#", "...#.", "#.#..", ".#...", "#.#.."}
+        {"....#", "...#.", "#.#..", ".#...", "#.#.."},
+        {"##...", ".#...", ".###.", "...#.", "...##"},
+        {".###.", "...#.", "..##.", ".....", "..#.."}
     };
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -60,7 +64,7 @@ public class MenuView extends View
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
         fondo.setShader(new LinearGradient(0, 0, 0, h,
-            new int[]{0xff0f0c29, 0xff302b63, 0xff24243e}, null, Shader.TileMode.CLAMP));
+										   new int[]{0xff0f0c29, 0xff302b63, 0xff24243e}, null, Shader.TileMode.CLAMP));
 
         boolean horizontal = w > h;
         int columnas = horizontal ? 2 : 1;
@@ -79,7 +83,7 @@ public class MenuView extends View
             float y = y0 + (i / columnas) * (alto + espacio);
             cards[i].set(x, y, x + ancho, y + alto);
             cardPaint[i].setShader(new LinearGradient(x, y, x + ancho, y + alto,
-                COLOR_A[i], COLOR_B[i], Shader.TileMode.CLAMP));
+													  COLOR_A[i], COLOR_B[i], Shader.TileMode.CLAMP));
         }
         tituloSize = Math.min(34 * d, cabecera * 0.38f);
         tituloY = y0 / 2f + tituloSize * 0.35f;
@@ -144,7 +148,7 @@ public class MenuView extends View
                 if (ICONOS[i][f].charAt(c) != '#') continue;
                 float x = ix + origen + c * celda, y = iy + origen + f * celda;
                 canvas.drawRoundRect(tmp(x + d / 2, y + d / 2, x + celda - d / 2, y + celda - d / 2),
-                    2 * d, 2 * d, p);
+									 2 * d, 2 * d, p);
             }
         }
 
@@ -199,3 +203,4 @@ public class MenuView extends View
         return true;
     }
 }
+
