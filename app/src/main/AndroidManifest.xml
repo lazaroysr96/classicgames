@@ -28,7 +28,13 @@
         <activity android:name=".JewelGameActivity" />
         <activity android:name=".SnakeActivity" />
         <activity android:name=".PixelDungeonActivity" />
-
+<activity
+			android:name=".ConectarActivity"
+			android:screenOrientation="portrait"
+			android:exported="false" />
+		<activity android:name=".MemoriaActivity"
+			android:screenOrientation="portrait"
+			android:theme="@android:style/Theme.Material.NoActionBar" />
     </application>
 
 </manifest>
